@@ -1,67 +1,56 @@
-'use client'
+"use client";
 
-import React from 'react';
-import { GitHubCalendar } from 'react-github-calendar';
-import { useTheme } from 'next-themes';
+import React from "react";
+import { GitHubCalendar } from "react-github-calendar";
+import { useTheme } from "next-themes";
 
 interface GitHubContributionsProps {
   username: string;
-  compact?: boolean;
   className?: string;
 }
 
-const GitHubContributions: React.FC<GitHubContributionsProps> = ({
-  username,
-  compact = false,
-  className = ""
-}) => {
+// Heat scale in the site's signal orange instead of GitHub green.
+const theme = {
+  light: ["#ebe9e4", "#fcd3bf", "#f99a6e", "#e8612c", "#b93d0c"],
+  dark: ["#16161a", "#3d1a0e", "#7a2f12", "#d0501c", "#ff7a45"],
+};
+
+const GitHubContributions: React.FC<GitHubContributionsProps> = ({ username, className = "" }) => {
   const [mounted, setMounted] = React.useState(false);
   const [isMobile, setIsMobile] = React.useState(false);
   const { resolvedTheme } = useTheme();
 
   React.useEffect(() => {
     setMounted(true);
-    const mobileMedia = window.matchMedia('(max-width: 639px)');
+    const mobileMedia = window.matchMedia("(max-width: 639px)");
     const updateMobile = (event?: MediaQueryListEvent) => {
       setIsMobile(event ? event.matches : mobileMedia.matches);
     };
 
     updateMobile();
-    mobileMedia.addEventListener('change', updateMobile);
+    mobileMedia.addEventListener("change", updateMobile);
 
-    return () => mobileMedia.removeEventListener('change', updateMobile);
+    return () => mobileMedia.removeEventListener("change", updateMobile);
   }, []);
 
-  const theme = {
-    light: ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
-    dark: ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
-  };
-
   if (!mounted) {
-    return (
-      <div className={`w-full ${compact ? 'h-[120px]' : 'h-[160px]'} rounded-xl bg-zinc-100 dark:bg-zinc-900/50 ${className}`} />
-    );
+    return <div className={`h-[150px] w-full rounded-xl bg-muted/60 ${className}`} />;
   }
 
-  const colorScheme = resolvedTheme === 'dark' ? 'dark' : 'light';
-
   return (
-    <div className={`relative overflow-hidden rounded-xl ${className}`}>
-      <div className="w-full overflow-hidden rounded-xl bg-transparent backdrop-blur-none border-0">
-        <div className="py-1 sm:py-2 overflow-x-auto no-scrollbar">
-          <div className="min-w-max flex justify-center">
-            <GitHubCalendar
-              username={username}
-              colorScheme={colorScheme}
-              fontSize={isMobile ? 10 : 12}
-              blockSize={isMobile ? 8 : 10}
-              blockMargin={isMobile ? 2 : 3}
-              showWeekdayLabels={false}
-              theme={theme}
-              showColorLegend={false}
-            />
-          </div>
-        </div>
+    <div className={`no-scrollbar overflow-x-auto ${className}`}>
+      <div className="flex min-w-max justify-center font-mono text-subtle">
+        <GitHubCalendar
+          username={username}
+          colorScheme={resolvedTheme === "dark" ? "dark" : "light"}
+          fontSize={isMobile ? 10 : 11}
+          blockSize={isMobile ? 8 : 11}
+          blockMargin={isMobile ? 2 : 3}
+          blockRadius={2}
+          showWeekdayLabels={false}
+          theme={theme}
+          showColorLegend={false}
+        />
       </div>
     </div>
   );

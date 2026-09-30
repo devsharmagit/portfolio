@@ -34,16 +34,14 @@ const VisitorCounter = () => {
   }, []);
 
   return (
-    <div className="inline-flex items-center gap-2 text-xs text-zinc-500 hover:text-zinc-400">
+    <span className="inline-flex items-center gap-1.5">
       <Eye className="h-3.5 w-3.5" />
       {isLoading ? (
-        <span className="inline-block h-3 w-8 rounded bg-zinc-200 dark:bg-zinc-800" />
+        <span className="inline-block h-2.5 w-10 rounded bg-muted" />
       ) : (
-        <span>
-          {visitorCount !== null ? visitorCount.toLocaleString() : "—"} visits
-        </span>
+        <span className="tabular-nums">{visitorCount !== null ? visitorCount.toLocaleString() : "—"} visits</span>
       )}
-    </div>
+    </span>
   );
 };
 

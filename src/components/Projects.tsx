@@ -1,242 +1,215 @@
-'use client'
+"use client";
 
-import { ExternalLink, Github, Package, Play } from "lucide-react";
-import { memo, useRef, useState } from "react";
-import { FaArrowRight } from "react-icons/fa6";
-import { getTechIcon } from "@/lib/techIcons";
+import { ArrowUpRight, Package, Play } from "lucide-react";
+import { FaGithub } from "react-icons/fa6";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { projects, type Project } from "@/lib/data";
+import Reveal from "./ui/Reveal";
+import Section from "./ui/Section";
+import SpotlightCard from "./ui/SpotlightCard";
+import TechList from "./ui/TechList";
 
-const projects = [
-  {
-    title: "SecretTunnel",
-    description:
-      "Zero-knowledge .env secret sharing platform with browser-side AES-256-GCM encryption, burn-after-read links, TTLs, audit logs, webhooks, and an npm CLI.",
-    tech: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Redis"],
-    websiteUrl: "https://secrettunnel.vercel.app/",
-    githubUrl: "https://github.com/devsharmagit/secrettunnel",
-    npmUrl: "https://www.npmjs.com/package/secrettnl",
-    video: "/videos/secrettunnel.mp4",
-    featured: true,
-  },
-  {
-    title: "Growth99 Scorecard",
-    description:
-      "Website analysis platform used internally by 50+ employees. Reduced report generation from minutes to seconds with real-time data visualization.",
-    tech: ["React", "Express", "PostgreSQL", "TypeScript"],
-    websiteUrl: "https://scorecard.growth99.com/",
-    video: "/videos/scorecard.mp4",
-    featured: true,
-  },
-  {
-    title: "LeetGrind",
-    description:
-      "Team-based LeetCode progress tracker with daily snapshots, weighted leaderboard logic, and OAuth authentication.",
-    tech: ["Next.js", "TypeScript", "Prisma", "PostgreSQL"],
-    websiteUrl: "https://leetgrind.vercel.app",
-    githubUrl: "https://github.com/devsharmagit/leetgrind",
-    video: "/videos/leetrind.mp4",
-    featured: true,
-  },
-  {
-    title: "Bolt",
-    description:
-      "AI web app builder that generates full-stack projects from prompts and runs live previews in-browser using WebContainer API.",
-    tech: ["Next.js", "Tailwind CSS", "TypeScript"],
-    websiteUrl: "https://bolt-tau-six.vercel.app/chat",
-    githubUrl: "https://github.com/devsharmagit/bolt",
-    video: "/videos/bolt.mp4",
-    featured: true,
-  },
-  {
-    title: "CollegeMate.in",
-    description:
-      "Mentor booking and commerce platform with role-based access and concurrency-safe payment workflows.",
-    tech: ["React", "Node.js", "Express", "Prisma", "PostgreSQL"],
-    websiteUrl: "https://collegemate.in",
-    video: "/videos/collegemate.mp4",
-    featured: false,
-  },
-  {
-    title: "Invincio Services",
-    description:
-      "Landing page for a military teaching school featuring a modern, responsive UI with smooth animations and clean design.",
-    tech: ["React", "TypeScript", "Vercel"],
-    websiteUrl: "https://www.invincioservices.com/",
-    video: "/videos/invincioservices.mp4",
-    featured: false,
-  },
-];
+const featured = projects.filter((p) => p.featured);
+const more = projects.filter((p) => !p.featured);
 
-const ProjectCard = memo(function ProjectCard({ project }: { project: typeof projects[0] }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+/** Hover-to-play on pointer devices; in-view autoplay on touch, where there is no hover. */
+function useProjectVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
 
-  const playVideo = () => {
-    const video = videoRef.current;
-    if (!video) return;
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || window.matchMedia("(hover: hover)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => (entry.isIntersecting ? void video.play().catch(() => {}) : video.pause()),
+      { threshold: 0.6 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
 
-    void video.play();
-    video.dataset.playing = "true";
-  };
+  const play = () => void ref.current?.play().catch(() => {});
+  const pause = () => ref.current?.pause();
 
-  const pauseVideo = () => {
-    const video = videoRef.current;
-    if (!video) return;
+  return { ref, playing, setPlaying, play, pause };
+}
 
-    video.pause();
-    video.dataset.playing = "false";
-  };
-
-  const handleTap = () => {
-    if (!videoRef.current) return;
-    const isPlaying = videoRef.current.dataset.playing === "true";
-
-    if (isPlaying) {
-      videoRef.current.pause();
-      videoRef.current.dataset.playing = "false";
-      return;
-    }
-
-    videoRef.current.currentTime = 0;
-    void videoRef.current.play();
-    videoRef.current.dataset.playing = "true";
-  };
+function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const video = useProjectVideo();
 
   return (
-    <article className="group mono-card-hover overflow-hidden flex flex-col">
-      {project.video && (
-        <div
-          className="relative overflow-hidden bg-zinc-100 dark:bg-zinc-900/50 aspect-video cursor-pointer border-b border-black/[0.06] dark:border-white/[0.06]"
-          onMouseEnter={playVideo}
-          onMouseLeave={pauseVideo}
-          onFocus={playVideo}
-          onBlur={pauseVideo}
-          onClick={handleTap}
-          tabIndex={0}
+    <SpotlightCard
+      onPointerEnter={video.play}
+      onPointerLeave={video.pause}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card/60 transition-colors duration-300 hover:border-foreground/15"
+    >
+      <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-muted">
+        <video
+          ref={video.ref}
+          src={project.video}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          onPlay={() => video.setPlaying(true)}
+          onPause={() => video.setPlaying(false)}
+          aria-label={`Preview of ${project.title}`}
+          className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+        />
+        <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/45 px-2 py-0.5 font-mono text-[10px] text-white/90 backdrop-blur">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <span
+          className={`absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 font-mono text-[10px] text-white/90 backdrop-blur transition-opacity duration-300 ${video.playing ? "opacity-0" : "opacity-100"}`}
+          aria-hidden
         >
-          <video
-            ref={videoRef}
-            src={project.video}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            className="peer h-full w-full object-cover"
-            data-playing="false"
-            onPause={(event) => {
-              event.currentTarget.dataset.playing = "false";
-            }}
-            onPlay={(event) => {
-              event.currentTarget.dataset.playing = "true";
-            }}
-          />
+          <Play className="h-2.5 w-2.5" fill="currentColor" /> preview
+        </span>
+      </div>
 
-          <div className="absolute inset-0 flex items-center justify-center bg-black/20 dark:bg-black/30 peer-data-[playing=true]:opacity-0">
-            <div className="flex items-center justify-center h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-white/10 backdrop-blur-sm border border-white/20">
-              <Play className="h-4 w-4 sm:h-5 sm:w-5 text-white ml-0.5" fill="white" />
-            </div>
-          </div>
-
-          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/20 dark:from-black/40 to-transparent pointer-events-none" />
-        </div>
-      )}
-
-      <div className="flex flex-col flex-1 p-4 sm:p-5">
-        <div className="flex items-start justify-between mb-2">
-          <h3 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100 font-display group-hover:text-zinc-950 dark:group-hover:text-white">
-            {project.title}
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="text-lg font-semibold tracking-tight">
+            <a
+              href={project.websiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 after:absolute after:inset-0 after:z-[2] after:content-[''] focus-visible:outline-none"
+            >
+              {project.title}
+              <ArrowUpRight className="h-4 w-4 text-subtle transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-signal" />
+            </a>
           </h3>
-          <div className="flex items-center gap-2 shrink-0 ml-3">
+          <div className="relative z-[4] flex shrink-0 items-center gap-0.5">
             {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200"
-                aria-label="Source code"
-              >
-                <Github className="h-4 w-4" />
+              <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} source code`} className="rounded-full p-2 text-subtle transition-colors hover:bg-muted hover:text-foreground">
+                <FaGithub className="h-4 w-4" />
               </a>
             )}
             {project.npmUrl && (
-              <a
-                href={project.npmUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200"
-                aria-label="npm package"
-              >
+              <a href={project.npmUrl} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} npm package`} className="rounded-full p-2 text-subtle transition-colors hover:bg-muted hover:text-foreground">
                 <Package className="h-4 w-4" />
               </a>
             )}
-            {project.websiteUrl && (
+          </div>
+        </div>
+        <p className="mt-2 flex-1 text-[14px] leading-relaxed text-muted-foreground">{project.description}</p>
+        <TechList items={project.tech} className="mt-5" />
+      </div>
+    </SpotlightCard>
+  );
+}
+
+/** Compact list; on pointer devices a live preview trails the cursor. */
+function ProjectIndex() {
+  const [active, setActive] = useState<number | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const videos = useRef<(HTMLVideoElement | null)[]>([]);
+  const target = useRef({ x: 0, y: 0 });
+  const pos = useRef({ x: 0, y: 0 });
+  const frame = useRef(0);
+
+  useEffect(() => {
+    videos.current.forEach((video, i) => {
+      if (!video) return;
+      if (i === active) void video.play().catch(() => {});
+      else video.pause();
+    });
+  }, [active]);
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  const animate = () => {
+    pos.current.x += (target.current.x - pos.current.x) * 0.18;
+    pos.current.y += (target.current.y - pos.current.y) * 0.18;
+    if (previewRef.current) {
+      previewRef.current.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y}px, 0)`;
+    }
+    const settled = Math.abs(target.current.x - pos.current.x) < 0.3 && Math.abs(target.current.y - pos.current.y) < 0.3;
+    frame.current = settled ? 0 : requestAnimationFrame(animate);
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLUListElement>) => {
+    target.current = { x: event.clientX + 28, y: event.clientY - 90 };
+    if (active === null) pos.current = { ...target.current };
+    if (!frame.current) frame.current = requestAnimationFrame(animate);
+  };
+
+  return (
+    <div className="mt-16">
+      <Reveal>
+        <p className="label mb-4">Also shipped</p>
+        <ul onPointerMove={onPointerMove} onPointerLeave={() => setActive(null)} className="border-b border-border">
+          {more.map((project, i) => (
+            <li key={project.title} onPointerEnter={() => setActive(i)}>
               <a
                 href={project.websiteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200"
-                aria-label="Live demo"
+                className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-4 border-t border-border py-5 transition-colors sm:gap-6"
               >
-                <ExternalLink className="h-4 w-4" />
+                <span className="font-mono text-[11px] text-subtle">{String(featured.length + i + 1).padStart(2, "0")}</span>
+                <span className="min-w-0">
+                  <span className="block text-lg font-semibold tracking-tight transition-transform duration-300 ease-out group-hover:translate-x-1">{project.title}</span>
+                  <span className="mt-1 block text-[14px] text-muted-foreground">{project.description}</span>
+                </span>
+                <ArrowUpRight className="h-4 w-4 text-subtle transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-signal" />
               </a>
-            )}
-          </div>
-        </div>
+            </li>
+          ))}
+        </ul>
+      </Reveal>
 
-        <p className="text-[13px] sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4 flex-1">{project.description}</p>
-
-        <div className="flex flex-wrap gap-1.5">
-          {project.tech.map((tech) => {
-            const icon = getTechIcon(tech);
-
-            return (
-              <span
-                key={tech}
-                className="inline-flex items-center gap-1.5 rounded-md bg-black/[0.04] dark:bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 border border-black/[0.06] dark:border-white/[0.04]"
-              >
-                {icon && <span className="h-3 w-3 shrink-0 [&>svg]:h-full [&>svg]:w-full">{icon}</span>}
-                {tech}
-              </span>
-            );
-          })}
-        </div>
-      </div>
-    </article>
-  );
-});
-
-const INITIAL_COUNT = 4;
-
-export default function Projects() {
-  const [showAll, setShowAll] = useState(false);
-  const visibleProjects = showAll ? projects : projects.slice(0, INITIAL_COUNT);
-
-  return (
-    <section id="projects" className="scroll-mt-20 pb-16 sm:pb-20 md:pb-24">
-      <div className="mono-shell">
-        <div className="mb-10">
-          <span className="section-label mb-3 block">Projects</span>
-          <h2 className="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-zinc-100 font-display">
-            Things I&apos;ve built
-          </h2>
-        </div>
-
-        <div className="grid gap-8 sm:gap-10 md:grid-cols-2">
-          {visibleProjects.map((project) => (
-            <ProjectCard key={project.title} project={project} />
+      <div
+        ref={previewRef}
+        aria-hidden
+        className="pointer-events-none fixed left-0 top-0 z-30 hidden [@media(hover:hover)]:block"
+      >
+        <div
+          className={`relative aspect-video w-72 overflow-hidden rounded-xl border border-border bg-muted shadow-[0_24px_60px_-12px_rgb(0_0_0/0.5)] transition-[opacity,transform] duration-300 ease-out ${active === null ? "scale-90 opacity-0" : "scale-100 opacity-100"}`}
+        >
+          {more.map((project, i) => (
+            <video
+              key={project.title}
+              ref={(el) => {
+                videos.current[i] = el;
+              }}
+              src={project.video}
+              muted
+              loop
+              playsInline
+              preload="none"
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${i === active ? "opacity-100" : "opacity-0"}`}
+            />
           ))}
         </div>
-
-        {projects.length > INITIAL_COUNT && (
-          <div className="flex justify-center mt-10 sm:mt-12">
-            <button
-              onClick={() => setShowAll((current) => !current)}
-              className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 bg-black/[0.04] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.07] hover:text-zinc-900 dark:hover:text-zinc-200"
-            >
-              {showAll ? "Show Less" : "View More"}
-              <FaArrowRight className={`h-3 w-3 ${showAll ? "rotate-[-90deg]" : "rotate-90"}`} />
-            </button>
-          </div>
-        )}
       </div>
-    </section>
+    </div>
+  );
+}
+
+export default function Projects() {
+  return (
+    <Section
+      id="work"
+      index="02"
+      label="Work"
+      title={
+        <>
+          Things I&apos;ve <em className="font-serif font-normal italic tracking-normal">built</em>
+        </>
+      }
+      intro="Side projects and client work — each one live, most of them open source. Hover a card to play the demo."
+    >
+      <div className="grid gap-5 md:grid-cols-2">
+        {featured.map((project, i) => (
+          <Reveal key={project.title} delay={(i % 2) * 90} className="h-full">
+            <ProjectCard project={project} index={i} />
+          </Reveal>
+        ))}
+      </div>
+      <ProjectIndex />
+    </Section>
   );
 }

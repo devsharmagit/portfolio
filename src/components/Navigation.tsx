@@ -1,124 +1,169 @@
 "use client";
 
+import Image from "next/image";
+import { Command, Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { sections, socials } from "@/lib/data";
+import { openPalette } from "@/lib/palette";
 import ThemeToggle from "./ThemeToggle";
 
-const navLinks = [
-  { label: "Experience", href: "#experience" },
-  { label: "Projects", href: "#projects" },
-  { label: "Skills", href: "#skills" },
-  { label: "Education", href: "#education" },
-];
+const navLinks = sections.filter((s) => s.id !== "contact");
 
 export default function Navigation() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string>("");
+  const [isMac, setIsMac] = useState(true);
 
   useEffect(() => {
+    setIsMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
+
     let frame = 0;
-    let lastScrolled = false;
-
-    const updateScrolled = () => {
-      frame = 0;
-      const nextScrolled = window.scrollY > 32;
-      if (nextScrolled !== lastScrolled) {
-        lastScrolled = nextScrolled;
-        setIsScrolled(nextScrolled);
-      }
-    };
-
     const onScroll = () => {
-      if (frame !== 0) return;
-      frame = window.requestAnimationFrame(updateScrolled);
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        setScrolled(window.scrollY > 24);
+      });
     };
-
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-
     return () => {
-      if (frame !== 0) {
-        window.cancelAnimationFrame(frame);
-      }
+      cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
+  // Scrollspy: the section crossing the middle of the viewport is "active".
+  useEffect(() => {
+    const targets = ["home", ...sections.map((s) => s.id)]
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveId(entry.target.id);
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const root = document.documentElement;
+    root.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
   return (
     <>
-      <nav
-        className={`fixed inset-x-0 top-0 z-50 ${
-          isScrolled
-            ? "py-2 sm:py-3"
-            : "py-3 sm:py-5"
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ${
+          scrolled || menuOpen ? "border-b border-border bg-background/75 backdrop-blur-xl" : "border-b border-transparent"
         }`}
       >
-        <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-0">
-          <div className={`flex items-center justify-between rounded-2xl px-4 sm:px-5 py-2.5 sm:py-3 ${
-            isScrolled
-              ? "border border-black/[0.08] dark:border-white/[0.06] bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl shadow-lg shadow-black/[0.05] dark:shadow-black/20"
-              : "bg-transparent"
-          }`}>
-            <a href="#home" className="font-display text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white">
-              dev sharma
-            </a>
+        <nav aria-label="Primary" className="shell flex h-16 items-center justify-between">
+          <a href="#home" className="group flex items-center gap-2.5" aria-label="Dev Sharma — back to top">
+            <span className="relative h-8 w-8 shrink-0">
+              <span className="absolute inset-0 overflow-hidden rounded-full ring-1 ring-border transition duration-300 group-hover:ring-foreground/30">
+                <Image src="https://github.com/devsharmagit.png" alt="" fill sizes="32px" className="object-cover" priority />
+              </span>
+              <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-signal ring-2 ring-background" />
+            </span>
+            <span className="hidden text-sm font-medium tracking-tight sm:inline">Dev Sharma</span>
+          </a>
 
-            <div className="hidden items-center gap-1 md:flex">
-              {navLinks.map((link) => (
+          <div className="hidden items-center gap-1 md:flex">
+            {navLinks.map((link) => {
+              const active = activeId === link.id;
+              return (
                 <a
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-lg px-3 py-1.5 text-[13px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
+                  key={link.id}
+                  href={`#${link.id}`}
+                  aria-current={active ? "true" : undefined}
+                  className={`relative rounded-full px-3 py-1.5 text-[13px] transition-colors ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   {link.label}
+                  <span
+                    className={`absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-signal transition-all duration-300 ${active ? "scale-100 opacity-100" : "scale-0 opacity-0"}`}
+                  />
                 </a>
-              ))}
-              <ThemeToggle />
-            </div>
-
-            <div className="flex items-center gap-2 md:hidden">
-              <ThemeToggle />
-              <button
-                onClick={() => setMobileOpen(!mobileOpen)}
-                className="flex flex-col gap-1 p-1"
-                aria-label="Menu"
-              >
-                <span
-                  className={`block h-[1.5px] w-5 bg-zinc-500 dark:bg-zinc-400 origin-center ${
-                    mobileOpen ? "translate-y-[5px] rotate-45" : ""
-                  }`}
-                />
-                <span
-                  className={`block h-[1.5px] w-5 bg-zinc-500 dark:bg-zinc-400 ${
-                    mobileOpen ? "opacity-0" : "opacity-100"
-                  }`}
-                />
-                <span
-                  className={`block h-[1.5px] w-5 bg-zinc-500 dark:bg-zinc-400 origin-center ${
-                    mobileOpen ? "-translate-y-[5px] -rotate-45" : ""
-                  }`}
-                />
-              </button>
-            </div>
+              );
+            })}
           </div>
-        </div>
-      </nav>
 
-      {mobileOpen && (
-        <div className="fixed inset-0 z-40 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl md:hidden">
-          <div className="flex h-full flex-col items-center justify-center gap-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="text-2xl font-display font-medium text-zinc-800 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white"
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={openPalette}
+              className="hidden h-9 items-center gap-2 rounded-full border border-border bg-background/60 pl-3 pr-1.5 text-[13px] text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground sm:inline-flex"
+              aria-label="Open command menu"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span>Search</span>
+              <kbd className="inline-flex h-6 items-center gap-0.5 rounded-full bg-muted px-2 font-mono text-[10px] text-subtle">
+                {isMac ? <Command className="h-2.5 w-2.5" /> : "Ctrl"}K
+              </kbd>
+            </button>
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-muted md:hidden"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+            >
+              <span className={`absolute h-px w-4 bg-foreground transition-transform duration-300 ${menuOpen ? "rotate-45" : "-translate-y-[3px]"}`} />
+              <span className={`absolute h-px w-4 bg-foreground transition-transform duration-300 ${menuOpen ? "-rotate-45" : "translate-y-[3px]"}`} />
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <div
+        id="mobile-menu"
+        className={`fixed inset-0 z-40 bg-background/95 backdrop-blur-xl transition-[opacity,visibility] duration-300 md:hidden ${menuOpen ? "visible opacity-100" : "invisible opacity-0"}`}
+      >
+        <div className="shell flex h-full flex-col pb-10 pt-28">
+          <ul className="space-y-1">
+            {sections.map((link, i) => (
+              <li
+                key={link.id}
+                className={`transition-all duration-500 ease-out ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
+                style={{ transitionDelay: menuOpen ? `${60 + i * 40}ms` : "0ms" }}
               >
-                {link.label}
+                <a href={`#${link.id}`} onClick={() => setMenuOpen(false)} className="flex items-baseline gap-4 py-2">
+                  <span className="font-mono text-xs text-signal">0{i + 1}</span>
+                  <span className="text-4xl font-semibold tracking-tight">{link.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-auto flex flex-wrap gap-2">
+            {socials.map(({ icon: Icon, href, label }) => (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith("mailto") ? undefined : "_blank"}
+                rel={href.startsWith("mailto") ? undefined : "noopener noreferrer"}
+                className="icon-btn"
+                aria-label={label}
+              >
+                <Icon className="h-4 w-4" />
               </a>
             ))}
           </div>
         </div>
-      )}
+      </div>
     </>
   );
 }

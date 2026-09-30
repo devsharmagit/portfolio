@@ -1,88 +1,108 @@
 import Image from "next/image";
-import { ExternalLink } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { company, medSpaMaps, roles } from "@/lib/data";
+import InViewVideo from "./ui/InViewVideo";
+import Reveal from "./ui/Reveal";
+import Section from "./ui/Section";
+import TechList from "./ui/TechList";
 
-const experiences = [
-  {
-    title: "Full Stack Developer",
-    company: "Growth99.com",
-    location: "Utah, USA",
-    period: "Jul 2023 - Aug 2024",
-    logo: "https://growth99.com/storage/2024/09/logo-icon.svg",
-    points: [
-      "Built 250+ landing pages for healthcare clients using HTML, CSS, JavaScript, and Bootstrap.",
-      "Created reusable templates that cut delivery effort by ~50%.",
-      "Integrated APIs in a Next.js dashboard to track engagement metrics.",
-      "Improved onboarding and media flows, reducing drop-off and increasing retention.",
-    ],
-    websiteUrl: "https://growth99.com",
-  },
-];
+function MedSpaMapsPreview() {
+  return (
+    <a
+      href={medSpaMaps.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Visit ${medSpaMaps.host}`}
+      className="group mt-6 block overflow-hidden rounded-2xl border border-border bg-card/60 transition-colors duration-300 hover:border-foreground/15"
+    >
+      <div className="flex items-center gap-3 border-b border-border px-4 py-2.5">
+        <div className="flex gap-1.5" aria-hidden>
+          <span className="h-2 w-2 rounded-full bg-border" />
+          <span className="h-2 w-2 rounded-full bg-border" />
+          <span className="h-2 w-2 rounded-full bg-border" />
+        </div>
+        <span className="mx-auto flex min-w-0 items-center gap-1.5 rounded-md bg-muted px-3 py-1 font-mono text-[11px] text-muted-foreground">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+          <span className="truncate">{medSpaMaps.host}</span>
+        </span>
+        <ArrowUpRight className="h-4 w-4 shrink-0 text-subtle transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
+      </div>
+      <div className="aspect-video overflow-hidden bg-muted">
+        <InViewVideo
+          src={medSpaMaps.video}
+          poster={medSpaMaps.poster}
+          label="Screen recording of the Med Spa Maps home page and search results"
+          className="h-full w-full object-cover"
+        />
+      </div>
+    </a>
+  );
+}
 
 export default function Experience() {
   return (
-    <section id="experience" className="scroll-mt-20 pb-16 sm:pb-20 md:pb-24">
-      <div className="mono-shell">
-        <div className="mb-10">
-          <span className="section-label mb-3 block">Experience</span>
-          <h2 className="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-zinc-100 font-display">
-            Where I&apos;ve worked
-          </h2>
+    <Section
+      id="experience"
+      index="01"
+      label="Experience"
+      title={
+        <>
+          Where I&apos;ve <em className="font-serif font-normal italic tracking-normal">shipped</em>
+        </>
+      }
+    >
+      <Reveal className="flex items-center gap-4">
+        <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-border bg-card">
+          <Image src={company.logo} alt="" fill sizes="44px" className="object-contain p-2" unoptimized />
+        </span>
+        <div className="min-w-0 flex-1">
+          <a href={company.websiteUrl} target="_blank" rel="noopener noreferrer" className="link-underline text-lg font-semibold">
+            {company.name}
+          </a>
+          <p className="text-[13px] text-muted-foreground">{company.location}</p>
         </div>
+        <p className="label hidden sm:block">{company.period}</p>
+      </Reveal>
 
-        <div className="space-y-6">
-          {experiences.map((item) => (
-            <article
-              key={item.company}
-              className="mono-card-hover p-4 sm:p-5 md:p-6"
-            >
-              <div className="flex flex-col gap-3 mb-3 sm:mb-4">
-                <div className="flex items-start gap-3 sm:gap-4">
-                  <div className="relative mt-0.5 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.06] shrink-0 overflow-hidden">
-                    <Image
-                      src={item.logo}
-                      alt={item.company}
-                      fill
-                      sizes="44px"
-                      className="object-contain p-2"
-                      unoptimized
-                    />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 font-display md:text-lg">
-                      {item.title}
-                    </h3>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span className="text-sm text-zinc-600 dark:text-zinc-300">{item.company}</span>
-                      <a
-                        href={item.websiteUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
-                      >
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-zinc-500 font-mono">
-                  <span>{item.location}</span>
-                  <span className="text-zinc-300 dark:text-zinc-700">|</span>
-                  <span>{item.period}</span>
-                </div>
+      <ol className="relative mt-8 sm:ml-[21px] sm:border-l sm:border-border">
+        {roles.map((role) => (
+          <li key={role.period} className="relative pb-12 last:pb-0 sm:pl-10">
+            {role.current ? (
+              <span className="absolute -left-[5px] top-2 hidden h-[9px] w-[9px] sm:flex" aria-hidden>
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal/60" />
+                <span className="relative h-[9px] w-[9px] rounded-full bg-signal" />
+              </span>
+            ) : (
+              <span className="absolute -left-[4.5px] top-2 hidden h-2 w-2 rounded-full border border-subtle bg-background sm:block" aria-hidden />
+            )}
+
+            <Reveal>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="text-xl font-semibold">
+                  {role.title}{" "}
+                  <span className="block text-muted-foreground sm:inline">
+                    <span className="hidden sm:inline">· </span>
+                    {role.product}
+                  </span>
+                </h3>
+                <p className={`font-mono text-xs ${role.current ? "text-signal" : "text-subtle"}`}>{role.period}</p>
               </div>
+              {role.summary && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{role.summary}</p>}
+              {role.current && <MedSpaMapsPreview />}
 
-              <ul className="space-y-2 sm:space-y-2.5 pl-0 sm:pl-[52px] md:pl-[60px]">
-                {item.points.map((point, i) => (
-                  <li key={i} className="flex gap-2.5 sm:gap-3 text-[13px] sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                    <span className="mt-2 h-1 w-1 rounded-full bg-zinc-400 dark:bg-zinc-600 shrink-0" />
+              <ul className="mt-5 space-y-2.5">
+                {role.points.map((point) => (
+                  <li key={point} className="flex gap-3 text-[14.5px] leading-relaxed text-muted-foreground">
+                    <span className={`mt-[9px] h-1 w-2.5 shrink-0 rounded-full ${role.current ? "bg-signal/80" : "bg-border"}`} aria-hidden />
                     <span>{point}</span>
                   </li>
                 ))}
               </ul>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
+              {role.stack && <TechList items={role.stack} className="group mt-5" />}
+            </Reveal>
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
 }

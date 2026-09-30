@@ -9,9 +9,12 @@ type SkillWithIcon = {
 
 const TECH_NAME_ALIASES: Record<string, string> = {
   React: "ReactJS",
+  "React 19": "ReactJS",
   "Next.js": "NextJS",
+  "Next.js 16": "NextJS",
   "Node.js": "NodeJS",
   Express: "ExpressJS",
+  "AWS ECS": "AWS",
 };
 
 const iconMap: Record<string, ReactElement> = (skills as SkillWithIcon[]).reduce(

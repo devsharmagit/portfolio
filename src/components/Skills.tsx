@@ -1,32 +1,48 @@
-import { skills } from "@/lib/skillsData";
+import { stack } from "@/lib/data";
+import { getTechIcon } from "@/lib/techIcons";
+import Reveal from "./ui/Reveal";
+import Section from "./ui/Section";
 
 export default function Skills() {
   return (
-    <section id="skills" className="scroll-mt-20 pb-16 sm:pb-20 md:pb-24">
-      <div className="mono-shell">
-        <div className="mb-8 sm:mb-10 text-center">
-          <span className="section-label mb-3 block">My Skillset</span>
-          <h2 className="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-zinc-100 font-display">
-            The Magic Behind
-          </h2>
-        </div>
-
-        <ul className="flex flex-wrap justify-center gap-2 sm:gap-2.5 md:gap-3 max-w-2xl mx-auto">
-          {skills.map((skill) => (
-            <li
-              key={skill.name}
-              className="group relative flex items-center gap-1.5 md:gap-2.5 rounded-xl glass px-3 py-1.5 md:px-4 md:py-2 text-xs md:text-sm text-zinc-600 dark:text-zinc-300 cursor-default hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:border-black/[0.15] dark:hover:border-white/[0.12] hover:text-zinc-900 dark:hover:text-white hover:shadow-lg hover:shadow-black/[0.05] dark:hover:shadow-black/20"
-            >
-              {skill.icon && (
-                <div className="w-4 h-4 md:w-5 md:h-5 flex items-center justify-center shrink-0">
-                  {skill.icon}
-                </div>
-              )}
-              <span className="font-medium">{skill.name}</span>
-            </li>
-          ))}
-        </ul>
+    <Section
+      id="stack"
+      index="03"
+      label="Stack"
+      title={
+        <>
+          Tools I <em className="font-serif font-normal italic tracking-normal">reach for</em>
+        </>
+      }
+      intro="Boring, proven technology wherever possible — and sharp tools where it counts."
+    >
+      <div className="border-b border-border">
+        {stack.map((group, i) => (
+          <Reveal key={group.group} delay={i * 60} className="grid gap-4 border-t border-border py-6 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-8">
+            <p className="label pt-1.5">{group.group}</p>
+            <ul className="flex flex-wrap gap-2">
+              {group.items.map((name) => {
+                const icon = getTechIcon(name);
+                return (
+                  <li
+                    key={name}
+                    className="group inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-3 py-1.5 text-[13px] text-muted-foreground transition-colors duration-200 hover:border-foreground/20 hover:text-foreground"
+                  >
+                    {icon ? (
+                      <span className="h-3.5 w-3.5 shrink-0 opacity-60 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0 [&>svg]:h-full [&>svg]:w-full">
+                        {icon}
+                      </span>
+                    ) : (
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-subtle/60 transition-colors group-hover:bg-signal" aria-hidden />
+                    )}
+                    {name}
+                  </li>
+                );
+              })}
+            </ul>
+          </Reveal>
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }
