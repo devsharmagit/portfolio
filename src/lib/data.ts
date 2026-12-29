@@ -4,7 +4,7 @@ import { FaGithub, FaLinkedin, FaXTwitter } from "react-icons/fa6";
 export const site = {
   name: "Dev Sharma",
   email: "devsharmasoe@gmail.com",
-  location: "Greater Noida, IN",
+  location: "Delhi NCR, IN",
   timeZone: "Asia/Kolkata",
   timeZoneLabel: "IST",
   github: "devsharmagit",
@@ -35,7 +35,7 @@ export const company = {
   location: "Utah, USA · Remote",
   logo: "https://growth99.com/storage/2024/09/logo-icon.svg",
   websiteUrl: "https://growth99.com",
-  period: "2023 — Now",
+  period: "3 roles since 2023",
 };
 
 export const medSpaMaps = {
@@ -48,7 +48,7 @@ export const medSpaMaps = {
 
 export const roles = [
   {
-    title: "Full Stack Developer",
+    title: "Full Stack Developer Intern",
     product: "Med Spa Maps",
     period: "Jun 2026 — Present",
     current: true,
@@ -57,8 +57,20 @@ export const roles = [
       "Built the ingestion pipeline — crawl, extract with GPT-4o, validate with zod.",
       "Designed a closed catalog of 22 treatments and 14 conditions for consistent search.",
       "Shipped a monthly re-scrape cron and an AI concierge grounded in site search.",
+      "Migrated production from Neon to AWS RDS with zero data mismatches across 20 tables.",
+      "Cut LLM usage per clinic by ~99% by replacing per-site agents with rule-based extraction and one batched check.",
     ],
     stack: ["Next.js", "TypeScript", "PostgreSQL", "OpenAI", "Docker", "AWS"],
+  },
+  {
+    title: "Freelance Developer",
+    product: "Growth99 Scorecard",
+    period: "Jul 2025 — Sep 2025",
+    current: false,
+    points: [
+      "Co-built an internal analysis platform used by 50+ employees, combining 10+ ad, SEO and analytics sources.",
+      "Cut report generation from 5 minutes to ~15 seconds by parallelizing third-party API calls.",
+    ],
   },
   {
     title: "Full Stack Developer",
@@ -144,7 +156,8 @@ export const projects: Project[] = [
 ];
 
 export const stack = [
-  { group: "Frontend", items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui"] },
+  { group: "Languages", items: ["TypeScript", "JavaScript", "C++", "SQL"] },
+  { group: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "shadcn/ui"] },
   { group: "Backend & data", items: ["Node.js", "Express", "PostgreSQL", "PostGIS", "Prisma", "Redis", "MongoDB", "Supabase", "Firebase"] },
   { group: "AI & automation", items: ["OpenAI API", "Zod", "Cheerio", "WebContainer API", "Leaflet"] },
   { group: "Infra & tooling", items: ["Docker", "AWS", "Vercel", "Bun", "Git", "GitHub", "pnpm", "npm"] },
